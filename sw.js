@@ -1,5 +1,5 @@
 /* Service worker : fonctionnement hors ligne. Change VERSION à chaque mise à jour du contenu. */
-const VERSION="atelier-v8";
+const VERSION="atelier-v9";
 const SHELL = ["./", "index.html", "manifest.webmanifest",
   "content/shared.js", "content/a.js", "content/b.js", "content/c.js", "content/d.js", "content/e.js", "content/extra.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/logo.svg"];
