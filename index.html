@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1e4f8f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -123,8 +124,9 @@ textarea{width:100%;min-height:70px;background:var(--card);color:var(--ink);bord
 ul.pr{padding-left:20px}ul.pr li{margin:6px 0}
 .ic{width:1.15em;height:1.15em;flex:none}
 header h1{display:flex;align-items:center;gap:10px}
-.logo{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--onb,#fff) 18%,transparent)}
-.logo .ic{width:20px;height:20px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--onb,#fff) 18%,transparent)}
+.logo .mark{width:26px;height:26px}
+.logo.big{width:64px;height:64px;border-radius:18px;background:var(--brand);color:var(--onb,#fff);margin-bottom:10px}.logo.big .mark{width:42px;height:42px}
 nav.tabs button{display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
 nav.tabs button:hover{border-color:var(--brand)}
 button.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:left;transition:filter .15s,transform .1s}
@@ -192,8 +194,9 @@ const IC={
  save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
  code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'};
+const MARK='<svg class="mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17,22 8,32 17,42"/><polyline points="47,22 56,32 47,42"/><path d="M25 44V36M32 44V28M39 44V20"/></svg>';
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
-document.querySelector("header h1").insertAdjacentHTML("afterbegin","<span class='logo'>"+ico("code")+"</span>");
+document.querySelector("header h1").insertAdjacentHTML("afterbegin","<span class='logo'>"+MARK+"</span>");
 const PHASES=window.PHASES||[];
 const ALL=[];PHASES.forEach(p=>p.mods.forEach(m=>{m.phase=p.name;m.pico=p.ico;ALL.push(m)}));
 const KEY="bfk-atelier-dev-v2";
@@ -459,7 +462,7 @@ function showLock(){
  document.documentElement.classList.add("locked");
  let sc=$("#lockscr");if(!sc){sc=el("div",{id:"lockscr"});document.body.appendChild(sc)}
  sc.hidden=false;sc.innerHTML="";
- const c=el("div",{class:"card lockcard"},"<h2 style='display:flex;align-items:center;gap:8px'>"+ico("lock")+"Atelier Dev · BFK-TECH</h2><p class='mute'>Entre ton mot de passe pour accéder à tes cours.</p>");
+ const c=el("div",{class:"card lockcard"},"<span class='logo big'>"+MARK+"</span><h2>Atelier Dev · BFK-TECH</h2><p class='mute'>Entre ton mot de passe pour accéder à tes cours.</p>");
  const f=el("form");const pw=el("input",{type:"password",class:"txt",autocomplete:"current-password","aria-label":"Mot de passe",placeholder:"Mot de passe",autofocus:""});
  const msg=el("p",{class:"mute","aria-live":"polite"});const go=el("button",{class:"btn",type:"submit",style:"margin-top:10px;width:100%"},ico("unlock")+"Déverrouiller");
  let fails=0;

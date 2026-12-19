@@ -1,8 +1,8 @@
 /* Service worker : fonctionnement hors ligne. Change VERSION à chaque mise à jour du contenu. */
-const VERSION="atelier-v6";
+const VERSION="atelier-v7";
 const SHELL = ["./", "index.html", "manifest.webmanifest",
   "content/shared.js", "content/a.js", "content/b.js", "content/c.js", "content/d.js", "content/e.js", "content/extra.js",
-  "icons/icon-192.png", "icons/icon-512.png"];
+  "icons/icon-192.png", "icons/icon-512.png", "icons/logo.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
