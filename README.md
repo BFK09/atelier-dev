@@ -26,9 +26,16 @@ git push -u origin main
 - iPhone (Safari) : Partager > « Sur l'écran d'accueil ».
 - Ordinateur (Chrome ou Edge) : icône d'installation dans la barre d'adresse.
 
+## Réglages, thèmes et mot de passe
+
+Onglet ⚙ Réglages : catalogue de 8 thèmes, mode clair/sombre/noir, taille du texte, police, interligne, largeur, animations.
+
+Mot de passe : dans Réglages > Sécurité, saisis un mot de passe (12 caractères minimum). L'application calcule un code (empreinte PBKDF2-SHA-256) ; le mot de passe lui-même n'est jamais stocké ni envoyé. Colle ce code dans `index.html` à la place de `const GATE="";` (tout en haut, dans le premier `<script>`), puis mets en ligne. Pour retirer le mot de passe : remets `const GATE="";`.
+Attention : le site reste public ; le verrou empêche d'ouvrir l'application, il ne rend pas les fichiers de cours secrets.
+
 ## Synchronisation
 
-Onglet Parcours, tout en bas : « Activer sur cet appareil » crée une clé secrète.
+Onglet ⚙ Réglages, carte « Synchronisation » : « Activer sur cet appareil » crée une clé secrète.
 Sur l'autre appareil : « Lier cet appareil » et colle la clé. Ne partage jamais cette clé.
 
 ## Mettre à jour le contenu
@@ -39,7 +46,7 @@ Sur l'autre appareil : « Lier cet appareil » et colle la clé. Ne partage jama
 
 ## Fichiers
 
-- `index.html` : l'interface, la progression et la synchronisation
+- `index.html` : l'interface, la progression, les réglages, le mot de passe et la synchronisation
 - `content/` : les leçons, quiz, glossaire (a.js à e.js, shared.js, extra.js)
 - `sw.js` : service worker (hors ligne)
 - `manifest.webmanifest` et `icons/` : installation sur l'appareil

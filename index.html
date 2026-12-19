@@ -15,21 +15,75 @@
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#5d6b7c;--line:#dde3ea;--brand:#1e4f8f;--brand2:#e8eff8;--warn:#b45309;--warn2:#fff4e5;--code:#0f1720;--codeink:#e6edf3;--ok:#0b6e4f;--ko:#b42318}
 @media (prefers-color-scheme:dark){:root{--bg:#10151b;--card:#18202a;--ink:#e6edf3;--mute:#9aa8b8;--line:#2a3542;--brand:#5b8fd0;--brand2:#13253a;--warn:#f5a542;--warn2:#2e2414;--code:#0a0f14;--ok:#3ccf91;--ko:#ff7b72}}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+html{font-size:var(--fz,16px)}
+body{margin:0;font:1rem/var(--lh,1.6) var(--ff,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);background:var(--bg);color:var(--ink)}
+html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;transition:none!important}
+html.locked body>header,html.locked body>nav,html.locked body>main{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* ===== Apparence et verrouillage : chargés avant l'affichage pour éviter tout clignotement ===== */
+const GATE=""; /* code du mot de passe de l'atelier (vide = pas de mot de passe). Se génère dans Réglages > Sécurité. */
+const THEMES=[
+ {id:"bleu",n:"Bleu sobre",l:"#1e4f8f",d:"#5b8fd0"},
+ {id:"ardoise",n:"Ardoise",l:"#334155",d:"#94a3b8"},
+ {id:"indigo",n:"Indigo",l:"#4338ca",d:"#8b8ff0"},
+ {id:"sarcelle",n:"Sarcelle",l:"#0f766e",d:"#4fb8ae"},
+ {id:"emeraude",n:"Émeraude",l:"#0b6e4f",d:"#3ccf91"},
+ {id:"violet",n:"Violet",l:"#6d28d9",d:"#a78bfa"},
+ {id:"bordeaux",n:"Bordeaux",l:"#9f1239",d:"#f0708f"},
+ {id:"ambre",n:"Ambre",l:"#b45309",d:"#f5a542"}];
+const SZ={s:"15px",m:"16px",l:"18px",xl:"20px"};
+const FONTS={sys:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',serif:'Georgia,"Iowan Old Style","Palatino Linotype",serif',lisible:'Verdana,Tahoma,"DejaVu Sans",sans-serif',mono:'ui-monospace,Consolas,"Courier New",monospace'};
+const LH={n:"1.6",a:"1.9"},WID={e:"760px",n:"1020px",l:"1400px"};
+const PK="bfk-atelier-prefs-v1",LK="bfk-atelier-unlock-v1";
+const DEF={theme:"bleu",mode:"auto",size:"m",font:"sys",lh:"n",width:"n",motion:"auto",lock:"7d"};
+const POL={"15m":9e5,"1h":36e5,"7d":6048e5};
+let P=Object.assign({},DEF);
+try{Object.assign(P,JSON.parse(localStorage.getItem(PK)||"{}"))}catch(e){}
+if(!THEMES.some(t=>t.id===P.theme))P.theme=DEF.theme;
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex=a=>"#"+a.map(x=>Math.round(x).toString(16).padStart(2,"0")).join("");
+const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return toHex(x.map((v,i)=>v*(1-t)+y[i]*t))};
+const lum=h=>{const[r,g,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const isDark=()=>P.mode==="dark"||P.mode==="black"||(P.mode==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);
+function applyPrefs(){
+ const t=THEMES.find(x=>x.id===P.theme)||THEMES[0],dk=isDark(),br=dk?t.d:t.l;
+ const base=dk?{bg:"#10151b",card:"#18202a",ink:"#e6edf3",mute:"#9aa8b8",line:"#2a3542",warn:"#f5a542",warn2:"#2e2414",code:"#0a0f14",ok:"#3ccf91",ko:"#ff7b72"}
+              :{bg:"#f6f7f9",card:"#ffffff",ink:"#1b2430",mute:"#5d6b7c",line:"#dde3ea",warn:"#b45309",warn2:"#fff4e5",code:"#0f1720",ok:"#0b6e4f",ko:"#b42318"};
+ if(P.mode==="black"){base.bg="#000000";base.card="#0a0d12";base.line="#1f2933";base.code="#05080b"}
+ const v=Object.assign({},base,{brand:br,brand2:dk?mix(br,base.card,.82):mix(br,"#ffffff",.9),onb:lum(br)>.4?"#0b1220":"#ffffff",
+  fz:SZ[P.size]||SZ.m,ff:FONTS[P.font]||FONTS.sys,lh:LH[P.lh]||LH.n,mw:WID[P.width]||WID.n});
+ const r=document.documentElement;for(const k in v)r.style.setProperty("--"+k,v[k]);
+ r.style.colorScheme=dk?"dark":"light";r.classList.toggle("nomo",P.motion==="off");
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",br);
+}
+function setPref(k,v){P[k]=v;try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}applyPrefs()}
+applyPrefs();
+try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{if(P.mode==="auto")applyPrefs()})}catch(e){}
+const gid=()=>GATE.slice(-16);
+function rdU(){try{return JSON.parse(localStorage.getItem(LK)||"null")}catch(e){return null}}
+function isUnlocked(){
+ if(!GATE)return true;
+ const r=rdU();if(!r||r.gid!==gid())return false;
+ if(P.lock==="session"){try{return sessionStorage.getItem(LK)===gid()}catch(e){return false}}
+ if(P.lock==="never")return true;
+ return Date.now()-r.last<=(POL[P.lock]||POL["7d"]);
+}
+if(!isUnlocked())document.documentElement.classList.add("locked");
+</script>
 </head>
 <body>
 <style>
-header{background:var(--brand);color:#fff;padding:18px 20px}
+header{background:var(--brand);color:var(--onb,#fff);padding:18px 20px}
 header h1{margin:0;font-size:1.35rem}
 header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
-.bar{height:8px;background:rgba(255,255,255,.3);border-radius:6px;margin-top:12px;overflow:hidden;max-width:520px}
-.bar i{display:block;height:100%;background:#fff;width:0;transition:width .4s}
+.bar{height:8px;background:color-mix(in srgb,var(--onb,#fff) 30%,transparent);border-radius:6px;margin-top:12px;overflow:hidden;max-width:520px}
+.bar i{display:block;height:100%;background:var(--onb,#fff);width:0;transition:width .4s}
 nav.tabs{display:flex;gap:4px;flex-wrap:wrap;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav.tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;font-size:.92rem;cursor:pointer}
-nav.tabs button[aria-selected=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
-main{max-width:1020px;margin:0 auto;padding:18px 14px 70px}
+nav.tabs button[aria-selected=true]{background:var(--brand);color:var(--onb,#fff);border-color:var(--brand)}
+main{max-width:var(--mw,1020px);margin:0 auto;padding:18px 14px 70px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
 h2{font-size:1.25rem;margin:.2em 0 .5em}
 h3{font-size:1.05rem;margin:.2em 0 .4em}
@@ -41,7 +95,7 @@ h3{font-size:1.05rem;margin:.2em 0 .4em}
 .badge.exp{background:var(--warn2);color:var(--warn)}
 .mini{height:6px;background:var(--line);border-radius:6px;margin-top:10px;overflow:hidden}
 .mini i{display:block;height:100%;background:var(--brand);width:0}
-button.btn{background:var(--brand);color:#fff;border:0;padding:9px 16px;border-radius:10px;font:inherit;cursor:pointer}
+button.btn{background:var(--brand);color:var(--onb,#fff);border:0;padding:9px 16px;border-radius:10px;font:inherit;cursor:pointer}
 button.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
 button.btn:disabled{opacity:.5;cursor:default}
 pre{background:var(--code);color:var(--codeink);padding:12px 14px;border-radius:10px;overflow:auto;font-size:.86rem;line-height:1.5}
@@ -67,6 +121,18 @@ summary{cursor:pointer;font-weight:600}
 .set{font-size:.9rem}
 textarea{width:100%;min-height:70px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:.8rem ui-monospace,monospace}
 ul.pr{padding-left:20px}ul.pr li{margin:6px 0}
+.lab{font-weight:600;font-size:.92rem}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 13px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);color:var(--onb,#fff);border-color:var(--brand)}
+.swgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0}
+.sw{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;border-radius:12px;font:inherit;font-size:.92rem;cursor:pointer;text-align:left}
+.sw[aria-pressed=true]{border-color:var(--brand);background:var(--brand2);font-weight:600}
+.dots{display:inline-flex}.dots i{width:20px;height:20px;border-radius:50%;border:2px solid var(--card);margin-right:-7px}
+input.txt{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-top:8px}
+#lockscr{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#lockscr[hidden]{display:none}
+.lockcard{width:100%;max-width:420px}
+.ok-t{color:var(--ok);font-weight:600}.ko-t{color:var(--ko);font-weight:600}
 </style>
 
 <header>
@@ -128,7 +194,7 @@ function syncLabel(){return !SY.key?"":SY.state==="sync"?"↻ synchronisation…
 function syncDetail(){const t=SY.last?new Date(SY.last).toLocaleString("fr-FR"):"jamais";return (SY.state==="err"?"Hors ligne ou serveur injoignable : tes données sont gardées ici et seront envoyées au retour de la connexion. ":"")+"Dernière synchronisation réussie : "+t+"."}
 function scheduleSync(){if(!SY.key)return;clearTimeout(stimer);stimer=setTimeout(doSync,1500)}
 async function doSync(){
- if(!SY.key)return;if(syncing){again=true;return}
+ if(!SY.key||document.documentElement.classList.contains("locked"))return;if(syncing){again=true;return}
  syncing=true;setSync("sync");
  try{
   const r=await rpc("atelier_lire",{cle:SY.key});
@@ -142,10 +208,10 @@ async function doSync(){
 addEventListener("online",()=>doSync());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")doSync()});
 
-const TABS=[["parcours","Parcours"],["glossaire","Glossaire"],["reunion","En réunion"],["outils","Mes outils"],["revision","Révision"]];
+const TABS=[["parcours","Parcours"],["glossaire","Glossaire"],["reunion","En réunion"],["outils","Mes outils"],["revision","Révision"],["reglages","⚙ Réglages"]];
 let tab="parcours",openId=null;
 function buildTabs(){const n=$("#tabs");n.innerHTML="";TABS.forEach(([k,l])=>{const b=el("button",{role:"tab","aria-selected":k===tab},l);b.onclick=()=>{tab=k;openId=null;render()};n.appendChild(b)})}
-function render(keepScroll){const y=window.scrollY;buildTabs();const v=$("#view");v.innerHTML="";({parcours:rParcours,glossaire:rGloss,reunion:rMeet,outils:rTools,revision:rRev})[tab](v);refreshHeader();if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0)}
+function render(keepScroll){if(document.documentElement.classList.contains("locked"))return;const y=window.scrollY;buildTabs();const v=$("#view");v.innerHTML="";({parcours:rParcours,glossaire:rGloss,reunion:rMeet,outils:rTools,revision:rRev,reglages:rReglages})[tab](v);refreshHeader();if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0)}
 
 function rParcours(v){
  if(openId){const i=ALL.findIndex(m=>m.id===openId);return rModule(v,ALL[i],i)}
@@ -165,7 +231,83 @@ function rParcours(v){
    c.onclick=()=>{if(!open){c.querySelector("p.mute:last-child").textContent="🔒 Valide d'abord le module précédent (leçons + quiz).";return}openId=m.id;render()};
    c.onkeydown=e=>{if(e.key==="Enter")c.click()};g.appendChild(c)});
   v.appendChild(g)});
- // réglages
+ if(!GATE){const n=el("p",{class:"mute",style:"margin-top:18px"},"🔓 Aucun mot de passe n'est actif : toute personne qui a le lien peut ouvrir l'atelier. Tu peux en créer un dans l'onglet ⚙ Réglages > Sécurité.");v.appendChild(n)}
+}
+
+
+/* ============ RÉGLAGES : apparence, sécurité, synchronisation, sauvegarde ============ */
+function chips(label,key,opts){
+ const w=el("div",{style:"margin:14px 0 4px"});w.appendChild(el("div",{class:"lab"},label));
+ const row=el("div",{class:"row",style:"margin-top:6px"});
+ opts.forEach(([val,txt])=>{const b=el("button",{class:"chip",type:"button","aria-pressed":String(P[key]===val)},txt);b.onclick=()=>{setPref(key,val);render(true)};row.appendChild(b)});
+ w.appendChild(row);return w}
+function cApparence(v){
+ const c=el("div",{class:"card set"},"<h3>🎨 Apparence</h3><p class='mute'>Choisis un thème : il s'applique tout de suite. Les réglages restent sur cet appareil.</p>");
+ const g=el("div",{class:"swgrid"});
+ THEMES.forEach(t=>{const b=el("button",{class:"sw",type:"button","aria-pressed":String(P.theme===t.id)});
+  b.innerHTML="<span class='dots'><i style='background:"+t.l+"'></i><i style='background:"+t.d+"'></i></span><span>"+t.n+"</span>";
+  b.onclick=()=>{setPref("theme",t.id);render(true)};g.appendChild(b)});
+ c.appendChild(g);
+ c.appendChild(chips("Mode","mode",[["auto","Automatique"],["light","Clair"],["dark","Sombre"],["black","Noir (écrans OLED)"]]));
+ c.appendChild(chips("Taille du texte","size",[["s","Petit"],["m","Normal"],["l","Grand"],["xl","Très grand"]]));
+ c.appendChild(chips("Police","font",[["sys","Système"],["lisible","Très lisible"],["serif","Avec empattements"],["mono","Machine à écrire"]]));
+ c.appendChild(chips("Interligne","lh",[["n","Normal"],["a","Aéré"]]));
+ c.appendChild(chips("Largeur de lecture","width",[["e","Étroite"],["n","Normale"],["l","Large"]]));
+ c.appendChild(chips("Animations","motion",[["auto","Normales"],["off","Réduites"]]));
+ const rb=el("button",{class:"btn ghost",type:"button",style:"margin-top:16px"},"Revenir à l'apparence par défaut");
+ rb.onclick=()=>{["theme","mode","size","font","lh","width","motion"].forEach(k=>setPref(k,DEF[k]));render(true)};
+ c.appendChild(rb);v.appendChild(c)}
+
+/* --- mot de passe : on ne stocke jamais le mot de passe, seulement son empreinte (PBKDF2-SHA-256) --- */
+const b64=u=>btoa(String.fromCharCode(...u));
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derive(pw,salt,iter){
+ if(!(window.crypto&&crypto.subtle))throw new Error("nocrypto");
+ const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFC")),"PBKDF2",false,["deriveBits"]);
+ return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:iter},k,256))}
+async function makeCode(pw){const salt=crypto.getRandomValues(new Uint8Array(16));const it=200000;return "pbkdf2$"+it+"$"+b64(salt)+"$"+b64(await derive(pw,salt,it))}
+async function checkPw(pw,code){
+ const [f,it,sa,ha]=code.split("$");if(f!=="pbkdf2")return false;
+ const got=await derive(pw,unb64(sa),+it),want=unb64(ha);
+ if(got.length!==want.length)return false;let d=0;for(let i=0;i<got.length;i++)d|=got[i]^want[i];return d===0}
+function genCard(host,intro){
+ const b=el("div",{style:"margin-top:10px"});
+ if(intro)b.appendChild(el("p",{class:"mute"},intro));
+ const p1=el("input",{type:"password",class:"txt",autocomplete:"new-password","aria-label":"Nouveau mot de passe",placeholder:"Nouveau mot de passe (12 caractères minimum)"});
+ const p2=el("input",{type:"password",class:"txt",autocomplete:"new-password","aria-label":"Confirmer le mot de passe",placeholder:"Confirme le mot de passe"});
+ const msg=el("p",{class:"mute"});const go=el("button",{class:"btn",type:"button",style:"margin-top:10px"},"Générer mon code");
+ const out=el("div");
+ go.onclick=async()=>{
+  out.innerHTML="";
+  if(p1.value.length<12){msg.className="ko-t";msg.textContent="12 caractères minimum (mélange lettres, chiffres, symboles ou une longue phrase).";return}
+  if(p1.value!==p2.value){msg.className="ko-t";msg.textContent="Les deux mots de passe ne sont pas identiques.";return}
+  go.disabled=true;msg.className="mute";msg.textContent="Calcul en cours…";
+  try{
+   const code=await makeCode(p1.value);msg.className="ok-t";msg.textContent="Code généré. Ton mot de passe n'a pas quitté cet appareil.";
+   const pre=el("pre",{style:"user-select:all;word-break:break-all;white-space:pre-wrap"});pre.textContent=code;
+   const cp=el("button",{class:"btn ghost",type:"button"},"Copier le code");
+   cp.onclick=async()=>{try{await navigator.clipboard.writeText(code);cp.textContent="Copié ✓"}catch(e){const r=document.createRange();r.selectNodeContents(pre);const se=getSelection();se.removeAllRanges();se.addRange(r);cp.textContent="Sélectionné : copie-le (Ctrl+C)"}};
+   out.appendChild(pre);out.appendChild(cp);
+   out.appendChild(el("p",{class:"mute"},"Colle ce code à Claude dans la conversation : il l'active pour tous tes appareils. Ce code ne permet pas de retrouver ton mot de passe ; garde ton mot de passe en lieu sûr."));
+   p1.value="";p2.value="";
+  }catch(e){msg.className="ko-t";msg.textContent=e.message==="nocrypto"?"Ce navigateur ne permet pas le chiffrement ici (il faut une connexion sécurisée https).":"Erreur : réessaie."}
+  go.disabled=false};
+ b.appendChild(p1);b.appendChild(p2);b.appendChild(go);b.appendChild(msg);b.appendChild(out);host.appendChild(b)}
+function cSecurite(v){
+ const c=el("div",{class:"card set"},"<h3>🔐 Sécurité</h3>");
+ if(!GATE){
+  c.appendChild(el("p",{},"🔓 <b>Aucun mot de passe actif.</b> Toute personne qui connaît l'adresse du site peut ouvrir l'atelier."));
+  genCard(c,"Pour en créer un : choisis un mot de passe long, que tu n'utilises nulle part ailleurs. L'application en calcule un code (une empreinte) que tu envoies à Claude ; il l'intègre au site.");
+ }else{
+  c.appendChild(el("p",{},"🔒 <b>Mot de passe actif.</b> Il est demandé à l'ouverture, sur tous tes appareils."));
+  c.appendChild(chips("Rester connecté sur cet appareil","lock",[["session","Jusqu'à la fermeture"],["15m","15 min d'inactivité"],["1h","1 heure d'inactivité"],["7d","7 jours"],["never","Toujours"]]));
+  const row=el("div",{class:"row",style:"margin-top:14px"});const lk=el("button",{class:"btn",type:"button"},"🔒 Verrouiller maintenant");lk.onclick=()=>lockNow();row.appendChild(lk);c.appendChild(row);
+  const d=el("details",{style:"margin-top:14px"});d.appendChild(el("summary",{},"Changer le mot de passe"));genCard(d,"Génère un nouveau code, puis envoie-le à Claude pour qu'il remplace l'ancien. Les appareils devront alors se reconnecter.");c.appendChild(d);
+ }
+ c.appendChild(el("p",{class:"mute",style:"margin-top:14px"},"ℹ️ Ce verrou empêche un visiteur d'ouvrir l'application, mais le site reste public : les fichiers de cours sont techniquement lisibles par quelqu'un qui sait où regarder. Il protège l'accès, pas un secret."));
+ v.appendChild(c)}
+function rReglages(v){
+ cApparence(v);cSecurite(v);
 
  const sy=el("div",{class:"card set"},"<h3>☁ Synchronisation entre tes appareils</h3>");
  if(!SY.key){
@@ -270,8 +412,36 @@ function rRev(v){
  c.appendChild(z);v.appendChild(c);
 }
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
-render();
-if(SY.key)doSync();
+
+/* ============ VERROUILLAGE ============ */
+function showLock(){
+ document.documentElement.classList.add("locked");
+ let sc=$("#lockscr");if(!sc){sc=el("div",{id:"lockscr"});document.body.appendChild(sc)}
+ sc.hidden=false;sc.innerHTML="";
+ const c=el("div",{class:"card lockcard"},"<h2>🔒 Atelier Dev · BFK-TECH</h2><p class='mute'>Entre ton mot de passe pour accéder à tes cours.</p>");
+ const f=el("form");const pw=el("input",{type:"password",class:"txt",autocomplete:"current-password","aria-label":"Mot de passe",placeholder:"Mot de passe",autofocus:""});
+ const msg=el("p",{class:"mute","aria-live":"polite"});const go=el("button",{class:"btn",type:"submit",style:"margin-top:10px;width:100%"},"Déverrouiller");
+ let fails=0;
+ f.onsubmit=async e=>{e.preventDefault();if(!pw.value)return;go.disabled=true;msg.className="mute";msg.textContent="Vérification…";
+  let ok=false;try{ok=await checkPw(pw.value,GATE)}catch(err){msg.className="ko-t";msg.textContent=err.message==="nocrypto"?"Ce navigateur ne permet pas la vérification ici (connexion https requise).":"Erreur : réessaie.";go.disabled=false;return}
+  if(ok){const n=Date.now();try{localStorage.setItem(LK,JSON.stringify({gid:gid(),at:n,last:n}));sessionStorage.setItem(LK,gid())}catch(err){}
+   pw.value="";sc.hidden=true;document.documentElement.classList.remove("locked");start();return}
+  fails++;pw.value="";msg.className="ko-t";const w=Math.min(30,Math.pow(2,fails));msg.textContent="Mot de passe incorrect. Patiente "+w+" s avant de réessayer.";
+  let left=w;const t=setInterval(()=>{left--;if(left<=0){clearInterval(t);go.disabled=false;msg.textContent="";pw.focus()}else msg.textContent="Mot de passe incorrect. Patiente "+left+" s avant de réessayer."},1000)};
+ f.appendChild(pw);f.appendChild(go);f.appendChild(msg);c.appendChild(f);
+ const fg=el("details",{style:"margin-top:8px"});fg.appendChild(el("summary",{},"Mot de passe oublié ?"));
+ genCard(fg,"Crée un nouveau mot de passe, puis envoie le code obtenu à Claude : il remplacera l'ancien sur le site.");c.appendChild(fg);
+ sc.appendChild(c);setTimeout(()=>pw.focus(),50)}
+function lockNow(){try{localStorage.removeItem(LK);sessionStorage.removeItem(LK)}catch(e){}$("#view").innerHTML="";showLock()}
+let lastTouch=0;
+function touch(){if(!GATE||document.documentElement.classList.contains("locked"))return;const n=Date.now();if(n-lastTouch<20000)return;lastTouch=n;const r=rdU();if(r&&r.gid===gid()){r.last=n;try{localStorage.setItem(LK,JSON.stringify(r))}catch(e){}}}
+["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,touch,{passive:true}));
+function guard(){if(GATE&&!document.documentElement.classList.contains("locked")&&!isUnlocked())lockNow()}
+setInterval(guard,20000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")guard()});
+
+function start(){render();if(SY.key)doSync()}
+if(isUnlocked())start();else showLock();
 </script>
 </body>
 </html>
