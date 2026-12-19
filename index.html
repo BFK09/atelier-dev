@@ -121,6 +121,26 @@ summary{cursor:pointer;font-weight:600}
 .set{font-size:.9rem}
 textarea{width:100%;min-height:70px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:.8rem ui-monospace,monospace}
 ul.pr{padding-left:20px}ul.pr li{margin:6px 0}
+.ic{width:1.15em;height:1.15em;flex:none}
+header h1{display:flex;align-items:center;gap:10px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--onb,#fff) 18%,transparent)}
+.logo .ic{width:20px;height:20px}
+nav.tabs button{display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
+nav.tabs button:hover{border-color:var(--brand)}
+button.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:left;transition:filter .15s,transform .1s}
+button.btn:hover:not(:disabled){filter:brightness(1.08)}button.btn:active:not(:disabled){transform:scale(.98)}
+.card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.04)}
+.mod:hover{box-shadow:0 10px 26px rgba(15,23,42,.14)}
+.set h3{display:flex;align-items:center;gap:8px}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (max-width:640px){
+ header{padding:14px 16px}header h1{font-size:1.15rem}
+ nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;flex-wrap:nowrap;gap:2px;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(15,23,42,.08)}
+ nav.tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;border:0;background:transparent;border-radius:12px;padding:7px 2px;font-size:.66rem;white-space:nowrap}
+ nav.tabs button .ic{width:22px;height:22px}
+ nav.tabs button[aria-selected=true]{background:var(--brand2);color:var(--brand);font-weight:600}
+ main{padding-bottom:104px}
+}
 .lab{font-weight:600;font-size:.92rem}
 .chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 13px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--brand);color:var(--onb,#fff);border-color:var(--brand)}
@@ -153,6 +173,27 @@ input.txt{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(-
 <script src="content/e.js"></script>
 <script src="content/extra.js"></script>
 <script>
+
+/* ============ ICÔNES (SVG intégrés, héritent la couleur du texte) ============ */
+const IC={
+ compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
+ redo:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+ sliders:'<line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/>',
+ play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+ lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ unlock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>',
+ drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+ arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+ key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+ code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'};
+const ico=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
+document.querySelector("header h1").insertAdjacentHTML("afterbegin","<span class='logo'>"+ico("code")+"</span>");
 const PHASES=window.PHASES||[];
 const ALL=[];PHASES.forEach(p=>p.mods.forEach(m=>{m.phase=p.name;m.pico=p.ico;ALL.push(m)}));
 const KEY="bfk-atelier-dev-v2";
@@ -208,16 +249,16 @@ async function doSync(){
 addEventListener("online",()=>doSync());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")doSync()});
 
-const TABS=[["parcours","Parcours"],["glossaire","Glossaire"],["reunion","En réunion"],["outils","Mes outils"],["revision","Révision"],["reglages","⚙ Réglages"]];
+const TABS=[["parcours","Parcours","compass"],["glossaire","Glossaire","book"],["reunion","En réunion","chat"],["outils","Mes outils","wrench"],["revision","Révision","redo"],["reglages","Réglages","sliders"]];
 let tab="parcours",openId=null;
-function buildTabs(){const n=$("#tabs");n.innerHTML="";TABS.forEach(([k,l])=>{const b=el("button",{role:"tab","aria-selected":k===tab},l);b.onclick=()=>{tab=k;openId=null;render()};n.appendChild(b)})}
+function buildTabs(){const n=$("#tabs");n.innerHTML="";TABS.forEach(([k,l,i])=>{const b=el("button",{role:"tab","aria-selected":k===tab,"aria-label":l},ico(i)+"<span>"+l+"</span>");b.onclick=()=>{tab=k;openId=null;render()};n.appendChild(b)})}
 function render(keepScroll){if(document.documentElement.classList.contains("locked"))return;const y=window.scrollY;buildTabs();const v=$("#view");v.innerHTML="";({parcours:rParcours,glossaire:rGloss,reunion:rMeet,outils:rTools,revision:rRev,reglages:rReglages})[tab](v);refreshHeader();if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0)}
 
 function rParcours(v){
  if(openId){const i=ALL.findIndex(m=>m.id===openId);return rModule(v,ALL[i],i)}
  const t=firstTodo();
  const top=el("div",{class:"card"},"<h2>Ton parcours : "+ALL.length+" modules, dans l'ordre</h2><p class='mute'>Chaque module suit un ordre logique. Les leçons se débloquent l'une après l'autre ; le quiz (60 % minimum) valide le module et ouvre le suivant. Pratique chaque exercice : c'est elle qui fait passer du savoir à la maîtrise.</p>");
- if(t>=0){const b=el("button",{class:"btn"},"▶ Continuer : module "+(t+1)+" — "+ALL[t].t);b.onclick=()=>{openId=ALL[t].id;render()};top.appendChild(b)}
+ if(t>=0){const b=el("button",{class:"btn"},ico("play")+"Continuer : module "+(t+1)+" — "+ALL[t].t);b.onclick=()=>{openId=ALL[t].id;render()};top.appendChild(b)}
  else top.appendChild(el("p",{},"🎉 Tous les modules sont validés. Continue avec les projets finaux et la révision."));
  v.appendChild(top);
  let idx=0;
@@ -242,7 +283,7 @@ function chips(label,key,opts){
  opts.forEach(([val,txt])=>{const b=el("button",{class:"chip",type:"button","aria-pressed":String(P[key]===val)},txt);b.onclick=()=>{setPref(key,val);render(true)};row.appendChild(b)});
  w.appendChild(row);return w}
 function cApparence(v){
- const c=el("div",{class:"card set"},"<h3>🎨 Apparence</h3><p class='mute'>Choisis un thème : il s'applique tout de suite. Les réglages restent sur cet appareil.</p>");
+ const c=el("div",{class:"card set"},"<h3>"+ico("drop")+"Apparence</h3><p class='mute'>Choisis un thème : il s'applique tout de suite. Les réglages restent sur cet appareil.</p>");
  const g=el("div",{class:"swgrid"});
  THEMES.forEach(t=>{const b=el("button",{class:"sw",type:"button","aria-pressed":String(P.theme===t.id)});
   b.innerHTML="<span class='dots'><i style='background:"+t.l+"'></i><i style='background:"+t.d+"'></i></span><span>"+t.n+"</span>";
@@ -254,7 +295,7 @@ function cApparence(v){
  c.appendChild(chips("Interligne","lh",[["n","Normal"],["a","Aéré"]]));
  c.appendChild(chips("Largeur de lecture","width",[["e","Étroite"],["n","Normale"],["l","Large"]]));
  c.appendChild(chips("Animations","motion",[["auto","Normales"],["off","Réduites"]]));
- const rb=el("button",{class:"btn ghost",type:"button",style:"margin-top:16px"},"Revenir à l'apparence par défaut");
+ const rb=el("button",{class:"btn ghost",type:"button",style:"margin-top:16px"},ico("redo")+"Revenir à l'apparence par défaut");
  rb.onclick=()=>{["theme","mode","size","font","lh","width","motion"].forEach(k=>setPref(k,DEF[k]));render(true)};
  c.appendChild(rb);v.appendChild(c)}
 
@@ -275,7 +316,7 @@ function genCard(host,intro){
  if(intro)b.appendChild(el("p",{class:"mute"},intro));
  const p1=el("input",{type:"password",class:"txt",autocomplete:"new-password","aria-label":"Nouveau mot de passe",placeholder:"Nouveau mot de passe (12 caractères minimum)"});
  const p2=el("input",{type:"password",class:"txt",autocomplete:"new-password","aria-label":"Confirmer le mot de passe",placeholder:"Confirme le mot de passe"});
- const msg=el("p",{class:"mute"});const go=el("button",{class:"btn",type:"button",style:"margin-top:10px"},"Générer mon code");
+ const msg=el("p",{class:"mute"});const go=el("button",{class:"btn",type:"button",style:"margin-top:10px"},ico("key")+"Générer mon code");
  const out=el("div");
  go.onclick=async()=>{
   out.innerHTML="";
@@ -294,14 +335,14 @@ function genCard(host,intro){
   go.disabled=false};
  b.appendChild(p1);b.appendChild(p2);b.appendChild(go);b.appendChild(msg);b.appendChild(out);host.appendChild(b)}
 function cSecurite(v){
- const c=el("div",{class:"card set"},"<h3>🔐 Sécurité</h3>");
+ const c=el("div",{class:"card set"},"<h3>"+ico("shield")+"Sécurité</h3>");
  if(!GATE){
   c.appendChild(el("p",{},"🔓 <b>Aucun mot de passe actif.</b> Toute personne qui connaît l'adresse du site peut ouvrir l'atelier."));
   genCard(c,"Pour en créer un : choisis un mot de passe long, que tu n'utilises nulle part ailleurs. L'application en calcule un code (une empreinte) que tu envoies à Claude ; il l'intègre au site.");
  }else{
   c.appendChild(el("p",{},"🔒 <b>Mot de passe actif.</b> Il est demandé à l'ouverture, sur tous tes appareils."));
   c.appendChild(chips("Rester connecté sur cet appareil","lock",[["session","Jusqu'à la fermeture"],["15m","15 min d'inactivité"],["1h","1 heure d'inactivité"],["7d","7 jours"],["never","Toujours"]]));
-  const row=el("div",{class:"row",style:"margin-top:14px"});const lk=el("button",{class:"btn",type:"button"},"🔒 Verrouiller maintenant");lk.onclick=()=>lockNow();row.appendChild(lk);c.appendChild(row);
+  const row=el("div",{class:"row",style:"margin-top:14px"});const lk=el("button",{class:"btn",type:"button"},ico("lock")+"Verrouiller maintenant");lk.onclick=()=>lockNow();row.appendChild(lk);c.appendChild(row);
   const d=el("details",{style:"margin-top:14px"});d.appendChild(el("summary",{},"Changer le mot de passe"));genCard(d,"Génère un nouveau code, puis envoie-le à Claude pour qu'il remplace l'ancien. Les appareils devront alors se reconnecter.");c.appendChild(d);
  }
  c.appendChild(el("p",{class:"mute",style:"margin-top:14px"},"ℹ️ Ce verrou empêche un visiteur d'ouvrir l'application, mais le site reste public : les fichiers de cours sont techniquement lisibles par quelqu'un qui sait où regarder. Il protège l'accès, pas un secret."));
@@ -309,10 +350,10 @@ function cSecurite(v){
 function rReglages(v){
  cApparence(v);cSecurite(v);
 
- const sy=el("div",{class:"card set"},"<h3>☁ Synchronisation entre tes appareils</h3>");
+ const sy=el("div",{class:"card set"},"<h3>"+ico("cloud")+"Synchronisation entre tes appareils</h3>");
  if(!SY.key){
   sy.appendChild(el("p",{class:"mute"},"Active-la pour retrouver ta progression sur ton téléphone et ton ordinateur. Une clé secrète est créée sur cet appareil ; tu la saisis ensuite sur l'autre appareil. Aucune donnée personnelle n'est envoyée : seulement tes leçons cochées, tes exercices et tes scores."));
-  const row=el("div",{class:"row"});const on=el("button",{class:"btn"},"Activer sur cet appareil");
+  const row=el("div",{class:"row"});const on=el("button",{class:"btn"},ico("cloud")+"Activer sur cet appareil");
   on.onclick=()=>{SY.key=newKey();SY.last=null;saveSY();setSync("idle");doSync();render(true)};row.appendChild(on);sy.appendChild(row);
   sy.appendChild(el("p",{class:"mute",style:"margin-top:14px"},"Tu as déjà une clé sur un autre appareil ?"));
   const inp=el("input",{type:"text","aria-label":"Clé de synchronisation",placeholder:"Colle ta clé ici",style:"width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit"});
@@ -322,7 +363,7 @@ function rReglages(v){
  }else{
   sy.appendChild(el("p",{id:"sydetail",class:"mute"},syncDetail()));
   const row=el("div",{class:"row"});
-  const now=el("button",{class:"btn"},"Synchroniser maintenant");now.onclick=()=>doSync();
+  const now=el("button",{class:"btn"},ico("redo")+"Synchroniser maintenant");now.onclick=()=>doSync();
   const sh=el("button",{class:"btn ghost"},"Afficher ma clé");const kb=el("pre",{style:"display:none;user-select:all;word-break:break-all;white-space:pre-wrap"});kb.textContent=fmtKey(SY.key);
   sh.onclick=()=>{const v=kb.style.display==="none";kb.style.display=v?"block":"none";sh.textContent=v?"Masquer ma clé":"Afficher ma clé"};
   const off=el("button",{class:"btn ghost"},"Désactiver sur cet appareil");let arm=false;
@@ -332,7 +373,7 @@ function rReglages(v){
   sy.appendChild(el("p",{class:"mute"},"Les synchronisations fusionnent les deux appareils (leçons cochées sur l'un ou l'autre, meilleur score de chaque quiz). Décocher une leçon n'est pas synchronisé."));
  }
  v.appendChild(sy);
- const r=el("div",{class:"card set"},"<h3>Réglages et sauvegarde</h3>");
+ const r=el("div",{class:"card set"},"<h3>"+ico("save")+"Réglages et sauvegarde</h3>");
  const lab=el("label",{style:"display:flex;gap:8px;align-items:center;cursor:pointer"});const cb=el("input",{type:"checkbox"});cb.checked=S.free;cb.onchange=()=>{S.free=cb.checked;save();render(true)};lab.appendChild(cb);lab.appendChild(document.createTextNode(" Mode libre : tout débloquer (révision, ou si tu maîtrises déjà un sujet)"));r.appendChild(lab);
  r.appendChild(el("p",{class:"mute"},"Ta progression est gardée dans ce navigateur. Pour la transférer ailleurs, copie le code ci-dessous puis colle-le sur l'autre appareil et importe-le."));
  const ta=el("textarea",{"aria-label":"Code de progression"});ta.value=JSON.stringify({done:S.done,quiz:S.quiz,prac:S.prac});r.appendChild(ta);
@@ -368,8 +409,8 @@ function rModule(v,m,mi){
  else{qc.appendChild(el("p",{class:"mute"},"Il faut "+need(m)+" bonne(s) réponse(s) sur "+m.quiz.length+" pour valider le module."+(S.quiz[m.id]!=null?" Meilleur score : "+S.quiz[m.id]+"/"+m.quiz.length+".":"")));
   const zone=el("div");qc.appendChild(zone);runQuiz(zone,m.quiz,s=>{S.quiz[m.id]=Math.max(S.quiz[m.id]||0,s);save();refreshHeader();
    const nx=ALL[mi+1];const ok=s>=need(m);const f=el("div",{class:"row",style:"margin-top:8px"});
-   if(ok&&nx){const b=el("button",{class:"btn"},"Module suivant →");b.onclick=()=>{openId=nx.id;render()};f.appendChild(b)}
-   const rb=el("button",{class:"btn ghost"},"Refaire le quiz");rb.onclick=()=>render(true);f.appendChild(rb);zone.appendChild(f)})}
+   if(ok&&nx){const b=el("button",{class:"btn"},"Module suivant"+ico("arrow"));b.onclick=()=>{openId=nx.id;render()};f.appendChild(b)}
+   const rb=el("button",{class:"btn ghost"},ico("redo")+"Refaire le quiz");rb.onclick=()=>render(true);f.appendChild(rb);zone.appendChild(f)})}
  v.appendChild(qc);
 }
 function runQuiz(box,qs,onDone){
@@ -418,9 +459,9 @@ function showLock(){
  document.documentElement.classList.add("locked");
  let sc=$("#lockscr");if(!sc){sc=el("div",{id:"lockscr"});document.body.appendChild(sc)}
  sc.hidden=false;sc.innerHTML="";
- const c=el("div",{class:"card lockcard"},"<h2>🔒 Atelier Dev · BFK-TECH</h2><p class='mute'>Entre ton mot de passe pour accéder à tes cours.</p>");
+ const c=el("div",{class:"card lockcard"},"<h2 style='display:flex;align-items:center;gap:8px'>"+ico("lock")+"Atelier Dev · BFK-TECH</h2><p class='mute'>Entre ton mot de passe pour accéder à tes cours.</p>");
  const f=el("form");const pw=el("input",{type:"password",class:"txt",autocomplete:"current-password","aria-label":"Mot de passe",placeholder:"Mot de passe",autofocus:""});
- const msg=el("p",{class:"mute","aria-live":"polite"});const go=el("button",{class:"btn",type:"submit",style:"margin-top:10px;width:100%"},"Déverrouiller");
+ const msg=el("p",{class:"mute","aria-live":"polite"});const go=el("button",{class:"btn",type:"submit",style:"margin-top:10px;width:100%"},ico("unlock")+"Déverrouiller");
  let fails=0;
  f.onsubmit=async e=>{e.preventDefault();if(!pw.value)return;go.disabled=true;msg.className="mute";msg.textContent="Vérification…";
   let ok=false;try{ok=await checkPw(pw.value,GATE)}catch(err){msg.className="ko-t";msg.textContent=err.message==="nocrypto"?"Ce navigateur ne permet pas la vérification ici (connexion https requise).":"Erreur : réessaie.";go.disabled=false;return}
