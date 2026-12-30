@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Atelier Dev BFK-TECH — du débutant à l'expert</title>
-<meta name="claude:search" content="Outil d'apprentissage du développement informatique en français, du débutant à l'expert. Parcours en modules (web, programmation, back-end, mobile, outils, architecture), glossaire, fiches pour répondre en réunion, présentation des outils pilotés avec Claude, quiz et suivi de progression. Ressemble à un petit cours en ligne ou une plateforme d'apprentissage du code.">
+<meta name="claude:search" content="Outil d'apprentissage du développement informatique en français, du débutant à l'expert. Parcours en 12 niveaux et plus de 50 modules (outils, web, PHP, Laravel, JavaScript, React, Vue, Angular, Django, WordPress, mobile, mise en ligne, architecture), exercices corrigés, bac à sable, glossaire, fiches pour répondre en réunion, présentation des outils pilotés avec Claude, quiz et suivi de progression. Ressemble à un petit cours en ligne ou une plateforme d'apprentissage du code.">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#5d6b7c;--line:#dde3ea;--brand:#1e4f8f;--brand2:#e8eff8;--warn:#b45309;--warn2:#fff4e5;--code:#0f1720;--codeink:#e6edf3;--ok:#0b6e4f;--ko:#b42318}
 @media (prefers-color-scheme:dark){:root{--bg:#10151b;--card:#18202a;--ink:#e6edf3;--mute:#9aa8b8;--line:#2a3542;--brand:#5b8fd0;--brand2:#13253a;--warn:#f5a542;--warn2:#2e2414;--code:#0a0f14;--ok:#3ccf91;--ko:#ff7b72}}
@@ -117,6 +117,19 @@ summary{cursor:pointer;font-weight:600}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
 .lock{opacity:.55}
+.ex{border:1px dashed var(--brand);border-radius:10px;padding:10px 14px;margin:12px 0;background:var(--brand2)}
+.ex h4{margin:0 0 6px;font-size:.98rem;color:var(--brand)}
+.err{border-left:4px solid var(--ko);padding:8px 14px;margin:10px 0;border-radius:8px;background:var(--bg);font-size:.92rem}
+.err ul{margin:4px 0 0;padding-left:18px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;font-size:.9rem}
+.pre button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.pre button.ok{border-color:var(--ok)}
+.bac textarea{min-height:150px;font-size:.85rem;line-height:1.45;tab-size:2}
+.bac .lab{font-weight:600;margin-top:10px}
+.bac iframe{width:100%;height:340px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.bac .cons{background:var(--code);color:var(--codeink);border-radius:10px;padding:10px 12px;font:.82rem ui-monospace,Consolas,monospace;min-height:60px;max-height:220px;overflow:auto;white-space:pre-wrap}
+.bac .cons .e{color:#ff7b72}.bac .cons .w{color:#f5a542}
+@media (min-width:900px){.bac .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
 .phase{margin:22px 0 4px;font-size:1.05rem;color:var(--brand)}
 .pill{font-size:.75rem;color:var(--mute)}
 .set{font-size:.9rem}
@@ -174,6 +187,14 @@ input.txt{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(-
 <script src="content/d.js"></script>
 <script src="content/e.js"></script>
 <script src="content/extra.js"></script>
+<script src="content/n-outils.js"></script>
+<script src="content/n-php.js"></script>
+<script src="content/n-laravel.js"></script>
+<script src="content/n-js.js"></script>
+<script src="content/n-autres.js"></script>
+<script src="content/n-mobile-pro.js"></script>
+<script src="content/enrich.js"></script>
+<script src="content/ordre.js"></script>
 <script src="content/plan.js"></script>
 <script>
 
@@ -195,7 +216,8 @@ const IC={
  arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
  save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
- code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>'};
+ code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+ flask:'<path d="M9 3h6"/><path d="M10 3v6L4.5 19A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>'};
 const MARK='<svg class="mark" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="12,23 4,32 12,41"/><path d="M19 44V38M25 44V32M31 44V26"/><path d="M45 20L39 44"/><polyline points="52,23 60,32 52,41"/></svg>';
 const ico=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 document.querySelector("header h1").insertAdjacentHTML("afterbegin","<span class='logo'>"+MARK+"</span>");
@@ -212,8 +234,12 @@ const need=m=>Math.ceil(m.quiz.length*0.6);
 const lessonsDone=m=>m.lessons.filter((_,i)=>S.done[m.id+"."+i]).length;
 const allLessons=m=>lessonsDone(m)===m.lessons.length;
 const complete=m=>allLessons(m)&&(S.quiz[m.id]||0)>=need(m);
-const modOpen=i=>S.free||i===0||complete(ALL[i-1]);
-function firstTodo(){for(let i=0;i<ALL.length;i++){if(!complete(ALL[i]))return i}return -1}
+const BYID={};ALL.forEach(m=>BYID[m.id]=m);
+/* Un module s'ouvre quand ses prérequis (content/ordre.js) sont validés : leçons + quiz. */
+const missing=m=>(m.pre||[]).filter(id=>BYID[id]&&!complete(BYID[id]));
+const modOpen=i=>S.free||missing(ALL[i]).length===0;
+const modNum=id=>ALL.findIndex(x=>x.id===id)+1;
+function firstTodo(){for(let i=0;i<ALL.length;i++){if(!complete(ALL[i])&&modOpen(i))return i}return -1}
 function totals(){let d=0,n=0;ALL.forEach(m=>{d+=lessonsDone(m);n+=m.lessons.length});return{d,n}}
 function refreshHeader(){const g=totals();$("#gbar").style.width=(100*g.d/Math.max(g.n,1))+"%";const c=ALL.filter(complete).length;$("#gtxt").textContent=g.d+" / "+g.n+" leçons · "+c+" / "+ALL.length+" modules validés";const sc=$("#sychip");if(sc)sc.textContent=syncLabel()}
 
@@ -254,15 +280,15 @@ async function doSync(){
 addEventListener("online",()=>doSync());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")doSync()});
 
-const TABS=[["parcours","Parcours","compass"],["plan","Mon plan","calendar"],["glossaire","Glossaire","book"],["reunion","En réunion","chat"],["outils","Mes outils","wrench"],["revision","Révision","redo"],["reglages","Réglages","sliders"]];
+const TABS=[["parcours","Parcours","compass"],["plan","Mon plan","calendar"],["glossaire","Glossaire","book"],["reunion","En réunion","chat"],["outils","Mes outils","wrench"],["revision","Révision","redo"],["bac","Bac à sable","flask"],["reglages","Réglages","sliders"]];
 let tab="parcours",openId=null;
 function buildTabs(){const n=$("#tabs");n.innerHTML="";TABS.forEach(([k,l,i])=>{const b=el("button",{role:"tab","aria-selected":k===tab,"aria-label":l},ico(i)+"<span>"+l+"</span>");b.onclick=()=>{tab=k;openId=null;render()};n.appendChild(b)})}
-function render(keepScroll){if(document.documentElement.classList.contains("locked"))return;const y=window.scrollY;buildTabs();const v=$("#view");v.innerHTML="";({parcours:rParcours,plan:rPlan,glossaire:rGloss,reunion:rMeet,outils:rTools,revision:rRev,reglages:rReglages})[tab](v);refreshHeader();if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0)}
+function render(keepScroll){if(document.documentElement.classList.contains("locked"))return;const y=window.scrollY;buildTabs();const v=$("#view");v.innerHTML="";({parcours:rParcours,plan:rPlan,glossaire:rGloss,reunion:rMeet,outils:rTools,revision:rRev,bac:rBac,reglages:rReglages})[tab](v);refreshHeader();if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0)}
 
 function rParcours(v){
  if(openId){const i=ALL.findIndex(m=>m.id===openId);return rModule(v,ALL[i],i)}
  const t=firstTodo();
- const top=el("div",{class:"card"},"<h2>Ton parcours : "+ALL.length+" modules, dans l'ordre</h2><p class='mute'>Chaque module suit un ordre logique. Les leçons se débloquent l'une après l'autre ; le quiz (60 % minimum) valide le module et ouvre le suivant. Pratique chaque exercice : c'est elle qui fait passer du savoir à la maîtrise.</p>");
+ const top=el("div",{class:"card"},"<h2>Ton parcours : "+ALL.length+" modules en "+PHASES.length+" niveaux</h2><p class='mute'>Chaque notion est enseignée avant d'être utilisée. Un module s'ouvre quand ses prérequis sont validés (toutes les leçons, puis le quiz à 60 % minimum). Dans un module, les leçons se débloquent l'une après l'autre. Fais chaque exercice « À toi » avant de regarder la solution : c'est la pratique qui fait passer du savoir à la maîtrise.</p>");
  if(t>=0){const b=el("button",{class:"btn"},ico("play")+"Continuer : module "+(t+1)+" — "+ALL[t].t);b.onclick=()=>{openId=ALL[t].id;render()};top.appendChild(b)}
  else top.appendChild(el("p",{},"🎉 Tous les modules sont validés. Continue avec les projets finaux et la révision."));
  v.appendChild(top);
@@ -274,7 +300,7 @@ function rParcours(v){
   p.mods.forEach(m=>{const i=ALL.indexOf(m);const open=modOpen(i);const done=complete(m);const ld=lessonsDone(m);
    const c=el("div",{class:"card mod"+(open?"":" lock"),tabindex:0});
    c.innerHTML="<span class='pill'>Module "+(i+1)+" · "+m.lvl+"</span><h3 style='margin-top:6px'>"+(done?"✅ ":open?m.ico+" ":"🔒 ")+m.t+"</h3><p class='mute'>"+m.intro+"</p><div class='mini'><i style='width:"+(100*ld/m.lessons.length)+"%'></i></div><p class='mute' style='margin:6px 0 0'>"+ld+"/"+m.lessons.length+" leçons"+(S.quiz[m.id]!=null?" · quiz "+S.quiz[m.id]+"/"+m.quiz.length:"")+"</p>";
-   c.onclick=()=>{if(!open){c.querySelector("p.mute:last-child").textContent="🔒 Valide d'abord le module précédent (leçons + quiz).";return}openId=m.id;render()};
+   c.onclick=()=>{if(!open){c.querySelector("p.mute:last-child").textContent="🔒 Valide d'abord : "+missing(m).map(id=>"module "+modNum(id)+" ("+BYID[id].t+")").join(", ")+".";return}openId=m.id;render()};
    c.onkeydown=e=>{if(e.key==="Enter")c.click()};g.appendChild(c)});
   v.appendChild(g)});
  if(!GATE){const n=el("p",{class:"mute",style:"margin-top:18px"},"🔓 Aucun mot de passe n'est actif : toute personne qui a le lien peut ouvrir l'atelier. Tu peux en créer un dans l'onglet ⚙ Réglages > Sécurité.");v.appendChild(n)}
@@ -392,6 +418,8 @@ function rReglages(v){
 function rModule(v,m,mi){
  const back=el("button",{class:"crumb"},"← Tous les modules");back.onclick=()=>{openId=null;render()};v.appendChild(back);
  const head=el("div",{class:"card"});head.innerHTML="<span class='pill'>"+m.phase+" · Module "+(mi+1)+" / "+ALL.length+" · "+m.lvl+"</span><h2>"+m.ico+" "+m.t+"</h2><p class='mute'>"+m.intro+"</p>";
+ if(m.pre&&m.pre.length){const pr=el("div",{class:"pre"});pr.appendChild(el("span",{class:"mute"},"Ce module s'appuie sur :"));
+  m.pre.forEach(id=>{const x=BYID[id];if(!x)return;const b=el("button",{type:"button",class:complete(x)?"ok":""});b.textContent=(complete(x)?"✅ ":"")+"Module "+modNum(id)+" · "+x.t;b.onclick=()=>{openId=id;render()};pr.appendChild(b)});head.appendChild(pr)}
  if(m.goals){head.appendChild(el("p",{style:"margin:8px 0 2px"},"<b>À la fin de ce module tu sauras :</b>"));const u=el("ul",{class:"pr"});m.goals.forEach(g=>u.appendChild(el("li",{},g)));head.appendChild(u)}
  v.appendChild(head);
  m.lessons.forEach((l,i)=>{
@@ -402,6 +430,10 @@ function rModule(v,m,mi){
   l.p.forEach(x=>c.appendChild(el("p",{},x)));
   if(l.code){const pre=el("pre");const cd=el("code");cd.textContent=l.code;pre.appendChild(cd);c.appendChild(pre)}
   if(l.tip)c.appendChild(el("div",{class:"tip"},"💡 "+l.tip));
+  if(l.err&&l.err.length){const e=el("div",{class:"err"},"<b>⚠️ Erreurs fréquentes</b>");const u=el("ul");l.err.forEach(x=>u.appendChild(el("li",{},x)));e.appendChild(u);c.appendChild(e)}
+  if(l.ex){const x=el("div",{class:"ex"},"<h4>✍️ À toi</h4>");x.appendChild(el("p",{style:"margin:0 0 6px"},l.ex.q));
+   if(l.ex.sb){const b=el("button",{class:"btn ghost",type:"button",style:"margin:4px 0"},ico("flask")+"Essayer dans le bac à sable");b.onclick=()=>{openBac(l.ex.sb,m.id+"."+i)};x.appendChild(b)}
+   const d=el("details");d.appendChild(el("summary",{},"Voir la solution (après avoir essayé)"));const pre=el("pre");const cd=el("code");cd.textContent=l.ex.sol;pre.appendChild(cd);d.appendChild(pre);x.appendChild(d);c.appendChild(x)}
   const lab=el("label");const cb=el("input",{type:"checkbox"});cb.checked=!!S.done[id];
   cb.onchange=()=>{if(cb.checked)S.done[id]=1;else delete S.done[id];save();render(true)};
   lab.appendChild(cb);lab.appendChild(document.createTextNode(" J'ai compris cette leçon (je pourrais l'expliquer à quelqu'un)"));c.appendChild(lab);v.appendChild(c)});
@@ -477,7 +509,7 @@ function rPlan(v){
     const info=el("p",{class:"mute",style:"margin:6px 0 0"});
     w.mods.forEach(mid=>{const i=ALL.findIndex(x=>x.id===mid);if(i<0)return;const mo=ALL[i];
      const bt=el("button",{class:"crumb"});bt.textContent=(complete(mo)?"✅ ":modOpen(i)?"":"🔒 ")+"Module "+(i+1)+" : "+mo.t;
-     bt.onclick=()=>{if(!modOpen(i)){info.textContent="🔒 Module "+(i+1)+" pas encore débloqué : valide d'abord les modules précédents, ou active le mode libre dans ⚙ Réglages.";return}tab="parcours";openId=mid;render()};
+     bt.onclick=()=>{if(!modOpen(i)){info.textContent="🔒 Module "+(i+1)+" pas encore débloqué. Valide d'abord : "+missing(mo).map(id=>"module "+modNum(id)+" ("+BYID[id].t+")").join(", ")+". Ou active le mode libre dans ⚙ Réglages.";return}tab="parcours";openId=mid;render()};
      row.appendChild(bt)});
     c.appendChild(row);c.appendChild(info)}
    const lab=el("label",{style:"display:flex;gap:8px;align-items:flex-start;cursor:pointer;margin-top:10px"});
@@ -489,6 +521,58 @@ function rPlan(v){
  const u=el("ul",{class:"pr"});(PL.verifier||[]).forEach(x=>u.appendChild(txt("li",{},x)));ve.appendChild(u);
  ve.appendChild(txt("p",{class:"mute"},"Tu progresses si tu peux modifier tes propres applications en demandant à Claude des explications, et plus le code."));
  v.appendChild(ve);
+}
+
+/* ============ BAC À SABLE : HTML, CSS et JavaScript exécutés dans un cadre isolé ============ */
+const BK="bfk-atelier-bac-v1";
+const BAC_VIDE={html:"<h1>Bonjour</h1>\n<p id=\"msg\"></p>",css:"body{font-family:system-ui;padding:12px}",js:"document.querySelector('#msg').textContent = 'Le JavaScript fonctionne';\nconsole.log('2 + 3 =', 2 + 3);"};
+let BAC={code:null,ls:{},from:null};
+try{const r=JSON.parse(localStorage.getItem(BK)||"null");if(r){BAC.code=r.code||null;BAC.ls=r.ls||{};BAC.from=r.from||null}}catch(e){}
+function saveBac(){try{localStorage.setItem(BK,JSON.stringify(BAC))}catch(e){}}
+function openBac(sb,from){BAC.code={html:sb.html||"",css:sb.css||"",js:sb.js||""};BAC.from=from||null;saveBac();tab="bac";openId=null;render()}
+function bacDoc(c){
+ /* Le cadre est isolé (sandbox sans allow-same-origin) : il ne peut lire ni la progression ni la clé de synchronisation.
+    localStorage y est remplacé par un stockage propre au bac à sable, gardé par l'application. */
+ const init=JSON.stringify(BAC.ls||{}).replace(/</g,"\\u003c");
+ const boot="(function(){var P=function(o){o.bac=1;parent.postMessage(o,'*')};"
+  +"var f=function(a){return Array.prototype.map.call(a,function(x){try{return typeof x==='object'&&x!==null?JSON.stringify(x,null,1):String(x)}catch(e){return String(x)}}).join(' ')};"
+  +"['log','info','warn','error','table'].forEach(function(k){var o=console[k];console[k]=function(){P({t:k,m:f(arguments)});try{o.apply(console,arguments)}catch(e){}}});"
+  +"addEventListener('error',function(e){P({t:'error',m:e.message+(e.lineno?' (ligne '+e.lineno+')':'')})});"
+  +"addEventListener('unhandledrejection',function(e){P({t:'error',m:'Promesse rejetée : '+(e.reason&&e.reason.message||e.reason)})});"
+  +"var d="+init+";var s=function(){P({ls:d})};"
+  +"var L={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);s()},removeItem:function(k){delete d[k];s()},clear:function(){for(var k in d)delete d[k];s()},key:function(i){return Object.keys(d)[i]||null}};"
+  +"Object.defineProperty(L,'length',{get:function(){return Object.keys(d).length}});"
+  +"try{Object.defineProperty(window,'localStorage',{value:L,configurable:true})}catch(e){}})();";
+ const js=(c.js||"").replace(/<\/script/gi,"<\\/script");
+ return "<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>"+(c.css||"").replace(/<\/style/gi,"<\\/style")+"</style><script>"+boot+"<\/script></head><body>"+(c.html||"")+"<script>"+js+"\n<\/script></body></html>";
+}
+let bacListener=null;
+function rBac(v){
+ const c=BAC.code||{...BAC_VIDE};
+ const top=el("div",{class:"card bac"},"<h2>"+ico("flask")+" Bac à sable</h2><p class='mute'>Tape du HTML, du CSS et du JavaScript, puis « Exécuter » : le résultat et la console s'affichent dessous. Tout fonctionne hors ligne. Ton code reste sur cet appareil. PHP, SQL et les frameworks s'exécutent sur ton ordinateur (Laragon, Node), pas ici.</p>");
+ if(BAC.from&&BYID[BAC.from.split(".")[0]]){const mid=BAC.from.split(".")[0];const b=el("button",{class:"crumb",type:"button"},"← Revenir à l'exercice : "+BYID[mid].t);b.onclick=()=>{tab="parcours";openId=mid;render()};top.appendChild(b)}
+ const cols=el("div",{class:"cols"});const zones={};
+ [["html","HTML (contenu du body)"],["css","CSS"],["js","JavaScript"]].forEach(([k,lab])=>{const w=el("div");w.appendChild(el("div",{class:"lab"},lab));const t=el("textarea",{spellcheck:"false","aria-label":lab,autocapitalize:"off",autocomplete:"off"});t.value=c[k]||"";
+  t.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.slice(0,a)+"  "+t.value.slice(b);t.selectionStart=t.selectionEnd=a+2}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();run()}});
+  t.addEventListener("input",()=>{BAC.code={html:zones.html.value,css:zones.css.value,js:zones.js.value};saveBac()});zones[k]=t;w.appendChild(t);cols.appendChild(w)});
+ top.appendChild(cols);
+ const row=el("div",{class:"row",style:"margin:12px 0"});
+ const bRun=el("button",{class:"btn",type:"button"},ico("play")+"Exécuter (Ctrl+Entrée)");
+ const bNew=el("button",{class:"btn ghost",type:"button"},"Page vierge");
+ const bLs=el("button",{class:"btn ghost",type:"button"},"Vider le stockage du bac à sable");
+ row.appendChild(bRun);row.appendChild(bNew);row.appendChild(bLs);top.appendChild(row);
+ const fr=el("iframe",{sandbox:"allow-scripts allow-modals",title:"Résultat du bac à sable",referrerpolicy:"no-referrer"});top.appendChild(fr);
+ top.appendChild(el("div",{class:"lab"},"Console"));const cons=el("div",{class:"cons",role:"log","aria-live":"polite"});top.appendChild(cons);
+ v.appendChild(top);
+ const out=(t,m)=>{const d=el("div",{class:t==="error"?"e":t==="warn"?"w":""});d.textContent=(t==="error"?"✘ ":t==="warn"?"⚠ ":"› ")+m;cons.appendChild(d);cons.scrollTop=cons.scrollHeight};
+ if(bacListener)removeEventListener("message",bacListener);
+ bacListener=e=>{if(e.source!==fr.contentWindow||!e.data||!e.data.bac)return;if(e.data.ls){BAC.ls=e.data.ls;saveBac();return}out(e.data.t,String(e.data.m))};
+ addEventListener("message",bacListener);
+ function run(){cons.innerHTML="";BAC.code={html:zones.html.value,css:zones.css.value,js:zones.js.value};saveBac();fr.srcdoc=bacDoc(BAC.code)}
+ bRun.onclick=run;
+ bNew.onclick=()=>{BAC.code={html:"",css:"",js:""};BAC.from=null;saveBac();render()};
+ bLs.onclick=()=>{BAC.ls={};saveBac();out("info","Stockage du bac à sable vidé.")};
+ run();
 }
 
 function rTools(v){

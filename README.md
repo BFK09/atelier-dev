@@ -1,6 +1,6 @@
 # Atelier Dev BFK-TECH (application installable)
 
-Parcours d'apprentissage du développement : 25 modules, 117 leçons, quiz, glossaire.
+Parcours d'apprentissage du développement, du niveau 0 à l'expert : 12 niveaux, 53 modules, 223 leçons, 134 exercices corrigés, quiz, bac à sable, glossaire et plan de 12 semaines.
 Fonctionne hors ligne une fois installé, avec synchronisation facultative de la progression (Supabase).
 
 ## Mettre en ligne avec GitHub Pages
@@ -38,15 +38,21 @@ Attention : le site reste public ; le verrou empêche d'ouvrir l'application, il
 Onglet ⚙ Réglages, carte « Synchronisation » : « Activer sur cet appareil » crée une clé secrète.
 Sur l'autre appareil : « Lier cet appareil » et colle la clé. Ne partage jamais cette clé.
 
+## Organisation du parcours
+
+- `content/ordre.js` range les modules en niveaux (NIVEAUX) et donne les prérequis de chaque module (PRE). Un module s'ouvre quand ses prérequis sont validés (leçons + quiz). Chaque notion est enseignée dans un module placé avant ceux qui s'en servent.
+- Une leçon peut contenir `ex` (exercice « À toi » : `q` l'énoncé, `sol` la solution, `sb` le code de départ pour le bac à sable) et `err` (erreurs fréquentes).
+- Onglet « Bac à sable » : HTML, CSS et JavaScript exécutés dans un cadre isolé, avec la console, même hors ligne.
+
 ## Mettre à jour le contenu
 
-1. Modifie les fichiers du dossier `content/`.
+1. Modifie les fichiers du dossier `content/` (nouveaux modules : un fichier `n-*.js`, puis ajoute l'id dans `ordre.js`).
 2. Dans `sw.js`, change `VERSION` (par exemple `atelier-v2`) pour que les appareils rechargent la nouvelle version.
 3. `git add . && git commit -m "Mise à jour" && git push`
 
 ## Fichiers
 
 - `index.html` : l'interface, la progression, les réglages, le mot de passe et la synchronisation
-- `content/` : les leçons, quiz, glossaire (a.js à e.js, shared.js, extra.js) et le plan sur 3 mois (plan.js, onglet « Mon plan »)
+- `content/` : modules d'origine (a.js à e.js), nouveaux modules (n-outils, n-php, n-laravel, n-js, n-autres, n-mobile-pro), compléments (enrich.js), niveaux et prérequis (ordre.js), plan (plan.js), glossaire et fiches (shared.js, extra.js) et le plan sur 3 mois (plan.js, onglet « Mon plan »)
 - `sw.js` : service worker (hors ligne)
 - `manifest.webmanifest` et `icons/` : installation sur l'appareil
