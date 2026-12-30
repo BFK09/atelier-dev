@@ -47,6 +47,6 @@ Sur l'autre appareil : « Lier cet appareil » et colle la clé. Ne partage jama
 ## Fichiers
 
 - `index.html` : l'interface, la progression, les réglages, le mot de passe et la synchronisation
-- `content/` : les leçons, quiz, glossaire (a.js à e.js, shared.js, extra.js)
+- `content/` : les leçons, quiz, glossaire (a.js à e.js, shared.js, extra.js) et le plan sur 3 mois (plan.js, onglet « Mon plan »)
 - `sw.js` : service worker (hors ligne)
 - `manifest.webmanifest` et `icons/` : installation sur l'appareil

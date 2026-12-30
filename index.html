@@ -174,10 +174,12 @@ input.txt{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(-
 <script src="content/d.js"></script>
 <script src="content/e.js"></script>
 <script src="content/extra.js"></script>
+<script src="content/plan.js"></script>
 <script>
 
 /* ============ ICÔNES (SVG intégrés, héritent la couleur du texte) ============ */
 const IC={
+ calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
  compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -252,10 +254,10 @@ async function doSync(){
 addEventListener("online",()=>doSync());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")doSync()});
 
-const TABS=[["parcours","Parcours","compass"],["glossaire","Glossaire","book"],["reunion","En réunion","chat"],["outils","Mes outils","wrench"],["revision","Révision","redo"],["reglages","Réglages","sliders"]];
+const TABS=[["parcours","Parcours","compass"],["plan","Mon plan","calendar"],["glossaire","Glossaire","book"],["reunion","En réunion","chat"],["outils","Mes outils","wrench"],["revision","Révision","redo"],["reglages","Réglages","sliders"]];
 let tab="parcours",openId=null;
 function buildTabs(){const n=$("#tabs");n.innerHTML="";TABS.forEach(([k,l,i])=>{const b=el("button",{role:"tab","aria-selected":k===tab,"aria-label":l},ico(i)+"<span>"+l+"</span>");b.onclick=()=>{tab=k;openId=null;render()};n.appendChild(b)})}
-function render(keepScroll){if(document.documentElement.classList.contains("locked"))return;const y=window.scrollY;buildTabs();const v=$("#view");v.innerHTML="";({parcours:rParcours,glossaire:rGloss,reunion:rMeet,outils:rTools,revision:rRev,reglages:rReglages})[tab](v);refreshHeader();if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0)}
+function render(keepScroll){if(document.documentElement.classList.contains("locked"))return;const y=window.scrollY;buildTabs();const v=$("#view");v.innerHTML="";({parcours:rParcours,plan:rPlan,glossaire:rGloss,reunion:rMeet,outils:rTools,revision:rRev,reglages:rReglages})[tab](v);refreshHeader();if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0)}
 
 function rParcours(v){
  if(openId){const i=ALL.findIndex(m=>m.id===openId);return rModule(v,ALL[i],i)}
@@ -439,6 +441,56 @@ function rMeet(v){
  const h=el("div",{class:"card"},"<h2>Quand tu ne sais pas</h2><p class='mute'>Dire honnêtement « je vérifie » inspire plus confiance qu'une réponse inventée.</p>");
  HONEST.forEach(x=>h.appendChild(el("div",{class:"say"})).textContent=x);v.appendChild(h);
 }
+/* ============ MON PLAN : 12 semaines, cases « je sais faire » ============
+   Les cases sont gardées dans S.prac sous les clés "plan.s1" à "plan.s12" :
+   elles sont donc sauvegardées et synchronisées comme les exercices pratiques. */
+function rPlan(v){
+ const PL=window.PLAN;
+ if(!PL){v.appendChild(el("div",{class:"card"},"<h2>Mon plan</h2><p class='mute'>Le fichier du plan n'est pas chargé.</p>"));return}
+ const txt=(tag,attrs,t)=>{const e=el(tag,attrs);e.textContent=t;return e};
+ const J=86400000,d0=new Date(PL.debut+"T00:00:00");
+ const fd=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+ const cur=Math.floor((Date.now()-d0.getTime())/(7*J));
+ let n=0,nok=0;PL.mois.forEach(m=>m.semaines.forEach((_,i)=>{n++;if(S.prac["plan.s"+n])nok++}));
+ const top=el("div",{class:"card"},"<h2>Mon plan sur 3 mois</h2>");
+ top.appendChild(txt("p",{class:"mute"},PL.intro));
+ top.appendChild(el("div",{class:"mini"},"<i style='width:"+(100*nok/n)+"%'></i>"));
+ top.appendChild(txt("p",{class:"mute",style:"margin:6px 0 10px"},nok+" / "+n+" semaines validées"));
+ const st=cur<0?"Le plan commence le lundi "+fd(d0)+".":cur>=n?"Les 12 semaines sont passées : fais le point avec la section « Vérifier tes progrès ».":null;
+ if(st)top.appendChild(txt("p",{},st));
+ else{const b=el("button",{class:"btn"},ico("arrow")+"Aller à cette semaine : semaine "+(cur+1));b.onclick=()=>{const c=document.getElementById("plan-s"+(cur+1));if(c)c.scrollIntoView({behavior:"smooth",block:"start"})};top.appendChild(b)}
+ v.appendChild(top);
+ let k=0;
+ PL.mois.forEach(m=>{
+  v.appendChild(txt("h3",{class:"phase"},m.nom));
+  v.appendChild(txt("p",{class:"mute"},m.but));
+  m.semaines.forEach(w=>{
+   k++;const id="plan.s"+k,a=new Date(d0.getTime()+(k-1)*7*J),b=new Date(a.getTime()+6*J);
+   const now=k-1===cur;
+   const c=el("div",{class:"card",id:"plan-s"+k,style:now?"border:2px solid var(--brand)":""});
+   c.appendChild(txt("span",{class:"pill"},"Semaine "+k+" · du "+fd(a)+" au "+fd(b)+(w.leger?" · semaine légère (dépôts SIG)":"")+(now?" · cette semaine":"")));
+   c.appendChild(txt("h3",{style:"margin-top:6px"},(S.prac[id]?"✅ ":"")+w.t));
+   const ex=el("p",{},"<b>Exercice :</b> ");ex.appendChild(document.createTextNode(w.ex));c.appendChild(ex);
+   if(w.mods&&w.mods.length){
+    c.appendChild(el("p",{class:"mute",style:"margin:8px 0 4px"},"Cours de l'Atelier :"));
+    const row=el("div",{style:"display:flex;flex-wrap:wrap;gap:6px"});
+    const info=el("p",{class:"mute",style:"margin:6px 0 0"});
+    w.mods.forEach(mid=>{const i=ALL.findIndex(x=>x.id===mid);if(i<0)return;const mo=ALL[i];
+     const bt=el("button",{class:"crumb"});bt.textContent=(complete(mo)?"✅ ":modOpen(i)?"":"🔒 ")+"Module "+(i+1)+" : "+mo.t;
+     bt.onclick=()=>{if(!modOpen(i)){info.textContent="🔒 Module "+(i+1)+" pas encore débloqué : valide d'abord les modules précédents, ou active le mode libre dans ⚙ Réglages.";return}tab="parcours";openId=mid;render()};
+     row.appendChild(bt)});
+    c.appendChild(row);c.appendChild(info)}
+   const lab=el("label",{style:"display:flex;gap:8px;align-items:flex-start;cursor:pointer;margin-top:10px"});
+   const cb=el("input",{type:"checkbox"});cb.checked=!!S.prac[id];
+   cb.onchange=()=>{if(cb.checked)S.prac[id]=1;else delete S.prac[id];save();render(true)};
+   lab.appendChild(cb);lab.appendChild(txt("span",{},"Je sais faire : "+w.ok));c.appendChild(lab);
+   v.appendChild(c)})});
+ const ve=el("div",{class:"card"},"<h3>Vérifier tes progrès</h3>");
+ const u=el("ul",{class:"pr"});(PL.verifier||[]).forEach(x=>u.appendChild(txt("li",{},x)));ve.appendChild(u);
+ ve.appendChild(txt("p",{class:"mute"},"Tu progresses si tu peux modifier tes propres applications en demandant à Claude des explications, et plus le code."));
+ v.appendChild(ve);
+}
+
 function rTools(v){
  v.appendChild(el("div",{class:"card"},"<h2>Les outils que tu pilotes</h2><p class='mute'>Pour chacun : ce que c'est, comment le présenter, ce qu'il faut maîtriser, et la question piège possible.</p>"));
  TOOLS.forEach(t=>{const c=el("div",{class:"card"});c.appendChild(el("h3")).textContent=t.n;
