@@ -1,5 +1,5 @@
 /* Service worker : fonctionnement hors ligne. Change VERSION à chaque mise à jour du contenu. */
-const VERSION="atelier-v13";
+const VERSION="atelier-v14";
 const SHELL = ["./", "index.html", "manifest.webmanifest",
   "content/shared.js", "content/a.js", "content/b.js", "content/c.js", "content/d.js", "content/e.js", "content/extra.js",
   "content/n-outils.js", "content/n-php.js", "content/n-laravel.js", "content/n-js.js", "content/n-autres.js", "content/n-mobile-pro.js",
